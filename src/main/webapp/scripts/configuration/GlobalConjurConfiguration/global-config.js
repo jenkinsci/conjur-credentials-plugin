@@ -18,6 +18,11 @@ function validateNumber(evt) {
 }
 
 document.getElementById('listAuthenticator').addEventListener('change', changeAuthenticationOption);
+document.querySelectorAll(
+    "input[name='keyLifetimeInMinutes'], input[name='_.keyLifetimeInMinutes'], input[name='tokenDurationInSeconds'], input[name='_.tokenDurationInSeconds']"
+).forEach(function (input) {
+    input.addEventListener('keypress', validateNumber);
+});
 
 function getIdentityFormatToken() {
     const listAuthenticator = document.getElementById('listAuthenticator');
