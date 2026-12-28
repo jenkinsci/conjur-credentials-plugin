@@ -82,8 +82,7 @@
 
     <f:entry title="${%Manual Trigger}">
       <f:block>
-        <button type="button" class="jenkins-button jenkins-button--primary"
-                onclick="discoLaunchNow(this)">
+        <button type="button" id="discoLaunchNowBtn" class="jenkins-button jenkins-button--primary">
           ${%Run Discovery Now}
         </button>
         <span id="disco-launch-msg" style="margin-left:10px;"></span>
@@ -92,74 +91,6 @@
 
   </f:section>
 
-  <script type="text/javascript">
-    //<![CDATA[
-    (function () {
-      /* Auth-mode dropdown choose: show the block matching the selected value */
-      function initAuthBlocks() {
-        var sel = document.getElementById('discoAuthMode');
-        if (!sel) return;
-
-        function syncBlocks() {
-          var mode = sel.value;
-          document.querySelectorAll('.disco-auth-block').forEach(function (block) {
-            block.style.display = (block.dataset.authMode === mode) ? '' : 'none';
-          });
-        }
-
-        sel.addEventListener('change', syncBlocks);
-        syncBlocks(); // apply initial state from server-rendered value
-      }
-
-      /* Delay until form is fully painted (Jenkins defers form rendering) */
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initAuthBlocks);
-      } else {
-        initAuthBlocks();
-      }
-
-      /* Status poll */
-      function updateStatus() {
-        fetch(rootURL + '/descriptor/org.conjur.jenkins.disco.config.DiscoExporterConfiguration/progress', {
-          credentials: 'same-origin'
-        })
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          var el = document.getElementById('disco-status-text');
-          if (el) {
-            el.textContent = 'Status: ' + (data.status || 'IDLE') +
-              (data.message ? ' — ' + data.message : '');
-          }
-        })
-        .catch(function () {});
-      }
-
-      updateStatus();
-      setInterval(updateStatus, 10000);
-
-      /* Manual trigger */
-      window.discoLaunchNow = function (btn) {
-        btn.disabled = true;
-        var msg = document.getElementById('disco-launch-msg');
-        if (msg) msg.textContent = 'Starting…';
-
-        fetch(rootURL + '/descriptor/org.conjur.jenkins.disco.config.DiscoExporterConfiguration/launchNow', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: 'json=%7B%7D&' + crumb.fieldName + '=' + crumb.value
-        })
-        .then(function (r) {
-          if (msg) msg.textContent = r.ok ? 'Discovery started.' : 'Error: HTTP ' + r.status;
-          setTimeout(function () { btn.disabled = false; }, 5000);
-        })
-        .catch(function () {
-          if (msg) msg.textContent = 'Request failed.';
-          btn.disabled = false;
-        });
-      };
-    })();
-    //]]>
-  </script>
+  <st:adjunct includes="org.conjur.jenkins.disco.config.DiscoExporterConfiguration.config-resources" />
 
 </j:jelly>

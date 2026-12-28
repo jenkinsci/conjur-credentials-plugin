@@ -19,7 +19,7 @@
 
      <div id="conjurLocalAPIKeyCredentials">
         <f:entry title="${%Secrets Manager APIKey Credential}" field="credentialID" id="credentialID">
-            <c:select name="_.credentialID" onchange="validateJWTButton(this)"/>
+            <c:select name="_.credentialID"/>
         </f:entry>
     </div>
     <div id="conjurCertFields" style="display: none;">
@@ -36,49 +36,5 @@
             method="obtainJwtToken" />
     </div>
     
-     <script type="text/javascript">
-	      var credentialSelect = document.getElementsByName('_.credentialID')[0];
-	      if (credentialSelect) {
-	          credentialSelect.addEventListener('change', function() {
-	              showOrHideJwtButton(credentialSelect);
-	          });
-	          // Check credentialID value on page load to showOrHideJwtButton
-	          showOrHideJwtButton(credentialSelect);
-	      }
-
-        function changeAuthenticationOption(){
-            var conjurChoosenAuthenticator = document.getElementById('conjurChoosenAuthenticator');
-            var globalAuthenticator  = document.getElementsByName('globalAuthenticator')[0];
-            var conjurLocalAPIKeyCredentials  = document.getElementById('conjurLocalAPIKeyCredentials');
-            var conjurLocalTokenClaims  = document.getElementById('conjurLocalTokenClaims');
-            conjurChoosenAuthenticator.style.display = "none";  // always set to invisible but use field to show/hide other fields
-            var credentialSelect = document.getElementsByName('_.credentialID')[0];
-            var certFields = document.getElementById('conjurCertFields');
-            if( globalAuthenticator.value === 'APIKey'){
-                if(conjurLocalTokenClaims) conjurLocalTokenClaims.style.display = "none";
-                conjurLocalAPIKeyCredentials.style.display = "block";
-                if(certFields) certFields.style.display = "none";
-            }
-            else if( globalAuthenticator.value === 'JWT'){
-                if(conjurLocalTokenClaims) conjurLocalTokenClaims.style.display = "block";
-                conjurLocalAPIKeyCredentials.style.display = "none";
-                if(certFields) certFields.style.display = "none";
-            }
-            else if( globalAuthenticator.value === 'Certificate'){
-                if(conjurLocalTokenClaims) conjurLocalTokenClaims.style.display = "none";
-                conjurLocalAPIKeyCredentials.style.display = "none";
-                if(certFields) certFields.style.display = "block";
-            }
-        }
-        changeAuthenticationOption();
-        //Display or Hidden JWT Claims Button
-        function showOrHideJwtButton(selectElement){
-        var jwtValidateButton = document.getElementById('jwtValidateButton');
-	        if(selectElement.value === 'none' || selectElement.value === ''){
-	          jwtValidateButton.style.display = "block";
-	        }else{
-	          jwtValidateButton.style.display = "none"; 
-	        }
-        }
-    </script>
+    <st:adjunct includes="org.conjur.jenkins.configuration.ConjurConfiguration.config-resources" />
 </j:jelly>
